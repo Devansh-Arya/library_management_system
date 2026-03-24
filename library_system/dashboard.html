@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIBRVM — Library Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Ambient Background -->
+<div class="ambient">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect x="4" y="6" width="8" height="28" rx="1" fill="var(--accent)"/>
+        <rect x="14" y="10" width="8" height="24" rx="1" fill="var(--accent2)"/>
+        <rect x="24" y="4" width="12" height="32" rx="1" fill="var(--accent)"/>
+        <line x1="2" y1="36" x2="38" y2="36" stroke="var(--text-dim)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">LIBRVM</div>
+      <div class="logo-sub">SYSTEM v2.0</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">⬡</span>
+      <span>Dashboard</span>
+      <span class="nav-badge" id="nb-overdue"></span>
+    </a>
+    <a class="nav-item" data-page="books" onclick="navigate('books')">
+      <span class="nav-icon">◫</span>
+      <span>Books</span>
+    </a>
+    <a class="nav-item" data-page="members" onclick="navigate('members')">
+      <span class="nav-icon">◈</span>
+      <span>Members</span>
+    </a>
+    <a class="nav-item" data-page="borrows" onclick="navigate('borrows')">
+      <span class="nav-icon">◎</span>
+      <span>Transactions</span>
+    </a>
+    <a class="nav-item" data-page="overdue" onclick="navigate('overdue')">
+      <span class="nav-icon">⚠</span>
+      <span>Overdue</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="system-time" id="sysTime"></div>
+    <div class="system-date" id="sysDate"></div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main" id="main">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="search-global">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Global search..." id="globalSearch" oninput="globalSearchHandler(this.value)">
+      </div>
+      <div class="topbar-badge">
+        <span id="topBadge">0</span> overdue
+      </div>
+    </div>
+  </header>
+
+  <!-- Pages -->
+
+  <!-- DASHBOARD PAGE -->
+  <section class="page active" id="page-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card" id="sc-books">
+        <div class="stat-icon">◫</div>
+        <div class="stat-val" id="stat-books">—</div>
+        <div class="stat-label">Total Books</div>
+        <div class="stat-sub" id="stat-copies">— copies</div>
+      </div>
+      <div class="stat-card accent2" id="sc-members">
+        <div class="stat-icon">◈</div>
+        <div class="stat-val" id="stat-members">—</div>
+        <div class="stat-label">Active Members</div>
+      </div>
+      <div class="stat-card" id="sc-borrows">
+        <div class="stat-icon">◎</div>
+        <div class="stat-val" id="stat-borrows">—</div>
+        <div class="stat-label">Active Borrows</div>
+      </div>
+      <div class="stat-card danger" id="sc-overdue">
+        <div class="stat-icon">⚠</div>
+        <div class="stat-val" id="stat-overdue">—</div>
+        <div class="stat-label">Overdue</div>
+        <div class="stat-sub" id="stat-fines">₹— in fines</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-head">Recent Activity</div>
+        <div class="activity-list" id="activityList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Genre Distribution</div>
+        <div class="genre-chart" id="genreChart"></div>
+      </div>
+      <div class="panel panel-wide">
+        <div class="panel-head">Popular Books</div>
+        <div class="popular-books" id="popularBooks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKS PAGE -->
+  <section class="page" id="page-books">
+    <div class="page-actions">
+      <div class="filter-group">
+        <input type="text" class="search-input" placeholder="Search books..." id="bookSearch" oninput="filterBooks()">
+        <input type="text" class="search-input" id="genreFilter" placeholder="Filter by category..." oninput="filterBooks()">
+      </div>
+      <button class="btn-primary" onclick="openModal('book')">+ Add Book</button>
+    </div>
+    <div class="books-grid" id="booksGrid"></div>
+  </section>
+
+  <!-- MEMBERS PAGE -->
+  <section class="page" id="page-members">
+    <div class="page-actions">
+      <input type="text" class="search-input" placeholder="Search members..." id="memberSearch" oninput="filterMembers()">
+      <button class="btn-primary" onclick="openModal('member')">+ Add Member</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th><th>Email</th><th>Phone</th>
+            <th>Joined</th><th>Borrows</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="membersTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BORROWS PAGE -->
+  <section class="page" id="page-borrows">
+    <div class="page-actions">
+      <div class="filter-group">
+        <input type="text" class="search-input" placeholder="Search..." id="borrowSearch" oninput="filterBorrows()">
+        <select class="select-input" id="borrowStatus" onchange="filterBorrows()">
+          <option value="">All Status</option>
+          <option value="borrowed">Borrowed</option>
+          <option value="returned">Returned</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="openModal('borrow')">+ New Borrow</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Book</th><th>Member</th><th>Borrowed</th>
+            <th>Due Date</th><th>Return Date</th><th>Status</th><th>Fine</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="borrowsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- OVERDUE PAGE -->
+  <section class="page" id="page-overdue">
+    <div class="overdue-header">
+      <div class="overdue-alert">
+        <span class="pulse-dot"></span>
+        <span id="overdueCount">0</span> books currently overdue
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Book</th><th>Member</th><th>Email</th>
+            <th>Due Date</th><th>Days Overdue</th><th>Fine</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="overdueTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+
+<!-- Book Modal -->
+<div class="modal" id="modal-book">
+  <div class="modal-head">
+    <div class="modal-title" id="bookModalTitle">Add New Book</div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <form class="modal-form" onsubmit="saveBook(event)">
+    <input type="hidden" id="book-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="book-title" required placeholder="Book title">
+      </div>
+      <div class="form-group">
+        <label>Author *</label>
+        <input type="text" id="book-author" required placeholder="Author name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ISBN</label>
+        <input type="text" id="book-isbn" placeholder="978-...">
+      </div>
+      <div class="form-group">
+  <label>Category</label>
+  <input type="text" id="book-genre" placeholder="e.g. Sci-Fi, History, Comics...">
+</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Publisher</label>
+        <input type="text" id="book-publisher" placeholder="Publisher name">
+      </div>
+      <div class="form-group">
+        <label>Year</label>
+        <input type="number" id="book-year" placeholder="2024" min="1000" max="2100">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Total Copies</label>
+        <input type="number" id="book-copies" value="1" min="1">
+      </div>
+      <div class="form-group">
+        <label>Cover Color</label>
+        <input type="color" id="book-color" value="#1a1a2e" class="color-input">
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>Description</label>
+      <textarea id="book-description" rows="3" placeholder="Brief description..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn-primary">Save Book</button>
+    </div>
+  </form>
+</div>
+
+<!-- Member Modal -->
+<div class="modal" id="modal-member">
+  <div class="modal-head">
+    <div class="modal-title" id="memberModalTitle">Add New Member</div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <form class="modal-form" onsubmit="saveMember(event)">
+    <input type="hidden" id="member-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="member-name" required placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="member-email" required placeholder="email@example.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="member-phone" placeholder="555-0100">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="member-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group full">
+      <label>Address</label>
+      <textarea id="member-address" rows="2" placeholder="Street address..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn-primary">Save Member</button>
+    </div>
+  </form>
+</div>
+
+<!-- Borrow Modal -->
+<div class="modal" id="modal-borrow">
+  <div class="modal-head">
+    <div class="modal-title">New Borrow Transaction</div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <form class="modal-form" onsubmit="saveBorrow(event)">
+    <div class="form-group full">
+      <label>Select Book *</label>
+      <select id="borrow-book" required>
+        <option value="">Choose available book...</option>
+      </select>
+    </div>
+    <div class="form-group full">
+      <label>Select Member *</label>
+      <select id="borrow-member" required>
+        <option value="">Choose member...</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Borrow Date</label>
+        <input type="date" id="borrow-date" readonly>
+      </div>
+      <div class="form-group">
+        <label>Due Date *</label>
+        <input type="date" id="borrow-due" required>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button type="submit" class="btn-primary">Issue Book</button>
+    </div>
+  </form>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-dialog" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Confirm Action</div>
+    <div class="confirm-msg" id="confirmMsg">Are you sure?</div>
+    <div class="confirm-actions">
+      <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
